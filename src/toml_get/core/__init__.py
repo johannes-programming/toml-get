@@ -3,18 +3,20 @@ from __future__ import annotations
 __all__: list[str] = ["main", "parse_args", "run"]
 
 import argparse
-import io
 import logging
 import tomllib
-from collections.abc import Iterable
 from importlib import metadata
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import io
+    from collections import abc
 
 
 def get_from_file(
     *,
     infile: str,
-    keys: Iterable[str],
+    keys: abc.Iterable[str],
 ) -> Any:
     data: dict[str, Any]
     stream: io.BufferedReader
@@ -34,7 +36,7 @@ def get_from_file(
     return data
 
 
-def main(args: Iterable[str] | None = None) -> int:
+def main(args: abc.Iterable[str] | None = None) -> int:
     space: argparse.Namespace
     try:
         space = parse_args(args)
@@ -51,7 +53,7 @@ def main(args: Iterable[str] | None = None) -> int:
         return 0
 
 
-def parse_args(args: Iterable[str] | None = None) -> argparse.Namespace:
+def parse_args(args: abc.Iterable[str] | None = None) -> argparse.Namespace:
     parser: argparse.ArgumentParser
     version: str
     parser = argparse.ArgumentParser(
@@ -106,8 +108,8 @@ def parse_args(args: Iterable[str] | None = None) -> argparse.Namespace:
 def run(
     *,
     default: object = None,
-    infiles: Iterable[str] = (),
-    keys: Iterable[str] = (),
+    infiles: abc.Iterable[str] = (),
+    keys: abc.Iterable[str] = (),
     outfile: str = "-",
     outstring: str = "%s\n",
     overwrite: bool = False,
