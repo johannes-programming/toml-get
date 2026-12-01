@@ -48,9 +48,7 @@ class Test_0(unittest.TestCase):
             )
         self.assertEqual(output, "toml-get\n")
 
-    def test_run_reads_nested_key_and_list_index_from_file(
-        self: Self, /
-    ) -> None:
+    def test_run_reads_nested_key_and_list_index_from_file(self: Self, /) -> None:
         config: Path
         output: str
         tmp: str
@@ -142,9 +140,7 @@ class Test_0(unittest.TestCase):
                 outfile=str(output_file),
                 overwrite=True,
             )
-            self.assertEqual(
-                output_file.read_text(encoding="utf-8"), "toml-get\n"
-            )
+            self.assertEqual(output_file.read_text(encoding="utf-8"), "toml-get\n")
 
     def test_run_reads_from_stdin_marker(self: Self, /) -> None:
         output: str
