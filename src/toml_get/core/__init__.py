@@ -1,28 +1,30 @@
 from __future__ import annotations
 
-__all__: list[str] = ["main", "run"]
+__all__: list[str] = ["main", "parse_args", "run"]
 
 import argparse
+import io
+import logging
 import tomllib
-from typing import TYPE_CHECKING, Any
-
-from open_arg import open_arg
-
-if TYPE_CHECKING:
-    from collections import abc
+from collections.abc import Iterable
+from importlib import metadata
+from typing import Any
 
 
 def get_from_file(
     *,
     infile: str,
-    keys: abc.Iterable[str],
+    keys: Iterable[str],
 ) -> Any:
     data: dict[str, Any]
-    stream: Any
+    stream: io.BufferedReader
     x: str
     y: int | str
-    with open_arg(infile, "rb") as stream:
-        data = tomllib.load(stream)
+    if infile == "-":
+        data = tomllib.loads(input())
+    else:
+        with open(infile, "rb") as stream:
+            data = tomllib.load(stream)
     for x in keys:
         try:
             y = str(x) if isinstance(data, dict) else int(x)
@@ -32,11 +34,28 @@ def get_from_file(
     return data
 
 
-def main(args: abc.Iterable[str] | None = None, /) -> None:
-    parser: argparse.ArgumentParser
+def main(args: Iterable[str] | None = None) -> int:
     space: argparse.Namespace
+    try:
+        space = parse_args(args)
+        run(**vars(space))
+    except SystemExit as exit:
+        if isinstance(exit.code, int):
+            return int(exit.code)
+        else:
+            return int(bool(exit.code))
+    except BaseException as exc:
+        logging.exception(exc)
+        return 1
+    else:
+        return 0
+
+
+def parse_args(args: Iterable[str] | None = None) -> argparse.Namespace:
+    parser: argparse.ArgumentParser
+    version: str
     parser = argparse.ArgumentParser(
-        description="Get from TOML.",
+        add_help=False,
         fromfile_prefix_chars="@",
         prog="toml_get",
     )
@@ -67,29 +86,40 @@ def main(args: abc.Iterable[str] | None = None, /) -> None:
         "--overwrite",
         action="store_true",
     )
-    space = parser.parse_args(args)
-    run(**vars(space))
+    version = "%(prog)s, version " + metadata.version("toml_get")
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        help="show the version and abort",
+        version=version,
+    )
+    parser.add_argument(
+        "-h",
+        "--help",
+        action="help",
+        help="show this message and abort",
+    )
+    return parser.parse_args(args)
 
 
 def run(
     *,
     default: object = None,
-    infiles: abc.Iterable[str] = (),
-    keys: abc.Iterable[str] = (),
+    infiles: Iterable[str] = (),
+    keys: Iterable[str] = (),
     outfile: str = "-",
     outstring: str = "%s\n",
     overwrite: bool = False,
 ) -> None:
     ans: object
     infile: str
-    keys_: list[str]
     stream: Any
     ans = None
-    keys_ = list(keys)
     for infile in infiles:
         ans = get_from_file(
             infile=infile,
-            keys=keys_,
+            keys=keys,
         )
         if ans is not None:
             break
@@ -102,5 +132,8 @@ def run(
         ans = default
     if ans is None:
         return
-    with open_arg(outfile, "w" if overwrite else "x") as stream:
+    if outfile == "-":
+        print(ans, end="")
+        return
+    with open(outfile, "w" if overwrite else "wb") as stream:
         print(ans, end="", file=stream)

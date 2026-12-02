@@ -8,6 +8,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Self
+from unittest.mock import patch
 
 from toml_get import main, run
 
@@ -41,12 +42,10 @@ class Test_0(unittest.TestCase):
                 "config.toml",
                 'name = "toml-get"\n',
             )
-
             output = self.capture_run_stdout(
                 infiles=[str(config)],
                 keys=["name"],
             )
-
         self.assertEqual(output, "toml-get\n")
 
     def test_run_reads_nested_key_and_list_index_from_file(
@@ -67,13 +66,11 @@ class Test_0(unittest.TestCase):
                 ports = [8000, 8001, 8002]
                 """,
             )
-
             output = self.capture_run_stdout(
                 infiles=[str(config)],
                 keys=["server", "ports", "1"],
                 outstring="port=%s\n",
             )
-
         self.assertEqual(output, "port=8001\n")
 
     def test_run_uses_default_when_key_is_missing(self: Self, /) -> None:
@@ -88,17 +85,16 @@ class Test_0(unittest.TestCase):
                 "config.toml",
                 'name = "toml-get"\n',
             )
-
             output = self.capture_run_stdout(
                 infiles=[str(config)],
                 keys=["missing"],
                 default="fallback\n",
             )
-
         self.assertEqual(output, "fallback\n")
 
     def test_run_tries_later_files_after_missing_key_in_first_file(
-        self: Self, /
+        self: Self,
+        /,
     ) -> None:
         first: Path
         output: str
@@ -117,16 +113,15 @@ class Test_0(unittest.TestCase):
                 "second.toml",
                 'name = "from second"\n',
             )
-
             output = self.capture_run_stdout(
                 infiles=[str(first), str(second)],
                 keys=["name"],
             )
-
         self.assertEqual(output, "from second\n")
 
     def test_run_writes_to_output_file_when_overwrite_is_true(
-        self: Self, /
+        self: Self,
+        /,
     ) -> None:
         config: Path
         output_file: Path
@@ -139,19 +134,29 @@ class Test_0(unittest.TestCase):
                 "config.toml",
                 'name = "toml-get"\n',
             )
-            output_file = tmpdir / "out/result.txt"
+            output_file = tmpdir / "out" / "result.txt"
             output_file.parent.mkdir(parents=True, exist_ok=True)
-
             run(
                 infiles=[str(config)],
                 keys=["name"],
                 outfile=str(output_file),
                 overwrite=True,
             )
-
             self.assertEqual(
                 output_file.read_text(encoding="utf-8"), "toml-get\n"
             )
+
+    def test_run_reads_from_stdin_marker(self: Self, /) -> None:
+        output: str
+        with patch(
+            "builtins.input",
+            return_value='[project]\nname = "stdin project"\n',
+        ):
+            output = self.capture_run_stdout(
+                infiles=["-"],
+                keys=["project", "name"],
+            )
+        self.assertEqual(output, "stdin project\n")
 
     def test_run_emits_nothing_without_value_or_default(self: Self, /) -> None:
         config: Path
@@ -165,16 +170,15 @@ class Test_0(unittest.TestCase):
                 "config.toml",
                 'name = "toml-get"\n',
             )
-
             output = self.capture_run_stdout(
                 infiles=[str(config)],
                 keys=["missing"],
             )
-
         self.assertEqual(output, "")
 
     def test_run_uses_default_when_outstring_formatting_fails(
-        self: Self, /
+        self: Self,
+        /,
     ) -> None:
         config: Path
         output: str
@@ -187,14 +191,12 @@ class Test_0(unittest.TestCase):
                 "config.toml",
                 'name = "toml-get"\n',
             )
-
             output = self.capture_run_stdout(
                 infiles=[str(config)],
                 keys=["name"],
                 outstring="%(missing)s\n",
                 default="format fallback\n",
             )
-
         self.assertEqual(output, "format fallback\n")
 
     def test_main_parses_arguments_and_prints_value(self: Self, /) -> None:
@@ -215,18 +217,17 @@ class Test_0(unittest.TestCase):
                 """,
             )
             buffer = io.StringIO()
-
+            args = [
+                "--infile",
+                str(config),
+                "--key",
+                "project",
+                "--key",
+                "version",
+                "--outstring",
+                "version=%s\n",
+            ]
             with redirect_stdout(buffer):
-                args = [
-                    "--infile",
-                    str(config),
-                    "--key",
-                    "project",
-                    "--key",
-                    "version",
-                    "--outstring",
-                    "version=%s\n",
-                ]
                 main(args)
 
         self.assertEqual(buffer.getvalue(), "version=1.0.14\n")
