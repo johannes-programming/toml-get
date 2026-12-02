@@ -1,6 +1,6 @@
-from toml_get.core import main, run
+__all__: list[str] = ["main", "run"]
 
-__all__ = ["main", "run"]
+from toml_get.core import main, run
 
 if __name__ == "__main__":
     main()
