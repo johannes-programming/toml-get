@@ -46,14 +46,12 @@ class Test_1(unittest.TestCase):
         self.assertEqual(output, "from second\n")
 
     def test_run_reuses_partially_consumed_key_iterator(self: Self, /) -> None:
-        contents: list[str]
         output: str
-        contents = [
-            '[server]\nhost = "localhost"\n',
-            "[server]\nports = [8000, 8001]\n",
-        ]
         output = self.capture_lookup(
-            contents,
+            [
+                '[server]\nhost = "localhost"\n',
+                "[server]\nports = [8000, 8001]\n",
+            ],
             ["server", "ports", "1"],
         )
         self.assertEqual(output, "8001\n")
