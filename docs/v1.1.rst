@@ -47,8 +47,8 @@ This function is the CLI implementation of ``run``.
 
     **Changed in version 1.1:** The keyword only parameters are now in alphabetical order.
 
-Typing
-------
+Testing
+-------
 
 This project may be tested through its ``unittest`` scripts inside of its ``tests/`` directory.
 They in turn can be run by ``run_tests.py``.
