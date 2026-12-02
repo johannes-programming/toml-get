@@ -1,9 +1,16 @@
-__all__: list[str] = ["main"]
+from __future__ import annotations
 
+__all__: list[str] = ["main", "test"]
+
+import sys
 import unittest
 
 
-def main() -> unittest.TextTestResult:
+def main() -> int:
+    return int(not test().wasSuccessful())
+
+
+def test() -> unittest.TextTestResult:
     loader: unittest.TestLoader
     runner: unittest.TextTestRunner
     suite: unittest.TestSuite
@@ -14,4 +21,4 @@ def main() -> unittest.TextTestResult:
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
