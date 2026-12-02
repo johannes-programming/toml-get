@@ -34,10 +34,9 @@ dependencies = [
 urls = {}
 
 [tool.ruff]
-
-indent-width = 4
-
 line-length = 79
+indent-width = 4
+format.indent-style = "space"
 lint.select = [
     "ANN001",
     "ANN002",
@@ -52,8 +51,6 @@ lint.select = [
     "UP035",
 ]
 
-[tool.ruff.format]
-indent-style = "space"
 [tool.pyproject-fmt]
 indent = 4
 keep_full_version = true
