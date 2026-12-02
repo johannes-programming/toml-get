@@ -32,8 +32,8 @@ This function is the CLI implementation of ``run``.
 ``run(*, default: object = None, infiles: Iterable[str] = (), keys: Iterable[str] = (), outfile: str = "-", outstring: str = "%s\n", overwrite: bool = False) -> None``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Testing
--------
+Typing
+------
 
 This project may be tested through its ``unittest`` scripts inside of its ``tests/`` directory.
 They in turn can be run by ``run_tests.py``.

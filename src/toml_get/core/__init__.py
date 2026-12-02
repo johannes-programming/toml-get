@@ -1,28 +1,25 @@
-from __future__ import annotations
-
-__all__: list[str] = ["main", "run"]
-
 import argparse
 import tomllib
-from typing import TYPE_CHECKING, Any
+from collections.abc import Iterable
+from typing import Any
 
-from open_arg import open_arg
-
-if TYPE_CHECKING:
-    from collections import abc
+__all__ = ["main", "run"]
 
 
 def get_from_file(
     *,
     infile: str,
-    keys: abc.Iterable[str],
+    keys: Iterable[str],
 ) -> Any:
     data: dict[str, Any]
     stream: Any
     x: str
     y: int | str
-    with open_arg(infile, "rb") as stream:
-        data = tomllib.load(stream)
+    if infile == "-":
+        data = tomllib.loads(input())
+    else:
+        with open(infile, "rb") as stream:
+            data = tomllib.load(stream)
     for x in keys:
         try:
             y = str(x) if isinstance(data, dict) else int(x)
@@ -32,11 +29,10 @@ def get_from_file(
     return data
 
 
-def main(args: abc.Iterable[str] | None = None, /) -> None:
+def main(args: Iterable[str] | None = None, /) -> None:
     parser: argparse.ArgumentParser
     space: argparse.Namespace
     parser = argparse.ArgumentParser(
-        description="Get from TOML.",
         fromfile_prefix_chars="@",
         prog="toml_get",
     )
@@ -74,22 +70,19 @@ def main(args: abc.Iterable[str] | None = None, /) -> None:
 def run(
     *,
     default: object = None,
-    infiles: abc.Iterable[str] = (),
-    keys: abc.Iterable[str] = (),
+    infiles: Iterable[str] = (),
+    keys: Iterable[str] = (),
     outfile: str = "-",
     outstring: str = "%s\n",
     overwrite: bool = False,
 ) -> None:
-    ans: object
-    infile: str
-    keys_: list[str]
+    ans: Any
     stream: Any
     ans = None
-    keys_ = list(keys)
     for infile in infiles:
         ans = get_from_file(
             infile=infile,
-            keys=keys_,
+            keys=keys,
         )
         if ans is not None:
             break
@@ -102,5 +95,8 @@ def run(
         ans = default
     if ans is None:
         return
-    with open_arg(outfile, "w" if overwrite else "x") as stream:
+    if outfile == "-":
+        print(ans, end="")
+        return
+    with open(outfile, "w" if overwrite else "wb") as stream:
         print(ans, end="", file=stream)
