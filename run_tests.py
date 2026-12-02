@@ -1,12 +1,12 @@
-import unittest
+__all__: list[str] = ["main"]
 
-__all__ = ["main"]
+import unittest
 
 
 def main() -> unittest.TextTestResult:
     loader: unittest.TestLoader
-    suite: unittest.TestSuite
     runner: unittest.TextTestRunner
+    suite: unittest.TestSuite
     loader = unittest.TestLoader()
     suite = loader.discover("tests")
     runner = unittest.TextTestRunner(verbosity=2)
