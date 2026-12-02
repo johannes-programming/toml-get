@@ -8,6 +8,8 @@ import tomllib
 from importlib import metadata
 from typing import TYPE_CHECKING, Any
 
+from open_arg import open_arg
+
 if TYPE_CHECKING:
     import io
     from collections import abc
@@ -22,11 +24,8 @@ def get_from_file(
     stream: io.BufferedReader
     x: str
     y: int | str
-    if infile == "-":
-        data = tomllib.loads(input())
-    else:
-        with open(infile, "rb") as stream:
-            data = tomllib.load(stream)
+    with open_arg(infile, "rb") as stream:
+        data = tomllib.load(stream)
     for x in keys:
         try:
             y = str(x) if isinstance(data, dict) else int(x)
@@ -58,6 +57,7 @@ def parse_args(args: abc.Iterable[str] | None = None) -> argparse.Namespace:
     version: str
     parser = argparse.ArgumentParser(
         add_help=False,
+        description="Get from TOML.",
         fromfile_prefix_chars="@",
         prog="toml_get",
     )
@@ -116,12 +116,14 @@ def run(
 ) -> None:
     ans: object
     infile: str
+    keys_: list[str]
     stream: Any
     ans = None
+    keys_ = list(keys)
     for infile in infiles:
         ans = get_from_file(
             infile=infile,
-            keys=keys,
+            keys=keys_,
         )
         if ans is not None:
             break
@@ -134,8 +136,5 @@ def run(
         ans = default
     if ans is None:
         return
-    if outfile == "-":
-        print(ans, end="")
-        return
-    with open(outfile, "w" if overwrite else "wb") as stream:
+    with open_arg(outfile, "w" if overwrite else "x") as stream:
         print(ans, end="", file=stream)

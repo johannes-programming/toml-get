@@ -6,7 +6,7 @@ requires = [
 
 [project]
 name = "toml-get"
-version = "1.1.1"
+version = "1.1.2"
 description = "This project accesses a given TOML file."
 readme = "README.rst"
 keywords = []
@@ -25,8 +25,14 @@ classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
-dependencies = []
+dependencies = [
+    "open-arg<0.2,>=0.1",
+]
 urls.Download = "https://pypi.org/project/toml-get/#files"
 urls.Index = "https://pypi.org/project/toml-get/"
 urls.Source = "https://github.com/johannes-programming/toml-get/"
@@ -50,7 +56,7 @@ lint.select = [
 [tool.pyproject-fmt]
 indent = 4
 keep_full_version = true
-max_supported_python = "3.11"
+max_supported_python = "3.15"
 
 [tool.mypy]
 files = [

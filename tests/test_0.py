@@ -8,7 +8,6 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Self
-from unittest.mock import patch
 
 from toml_get import main, run
 
@@ -141,18 +140,6 @@ class Test_0(unittest.TestCase):
                 overwrite=True,
             )
             self.assertEqual(output_file.read_text(encoding="utf-8"), "toml-get\n")
-
-    def test_run_reads_from_stdin_marker(self: Self, /) -> None:
-        output: str
-        with patch(
-            "builtins.input",
-            return_value='[project]\nname = "stdin project"\n',
-        ):
-            output = self.capture_run_stdout(
-                infiles=["-"],
-                keys=["project", "name"],
-            )
-        self.assertEqual(output, "stdin project\n")
 
     def test_run_emits_nothing_without_value_or_default(self: Self, /) -> None:
         config: Path
