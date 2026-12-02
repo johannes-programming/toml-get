@@ -8,7 +8,8 @@ requires = [
 name = "canonicalize"
 version = "0.0.0+make"
 description = "..."
-readme = "README.rst"
+readme.content-type = "text/x-rst"
+readme.file = "README.rst"
 keywords = []
 license = "MIT"
 license-files = [
@@ -33,6 +34,9 @@ dependencies = [
 urls = {}
 
 [tool.ruff]
+
+indent-width = 4
+
 line-length = 79
 lint.select = [
     "ANN001",
@@ -48,6 +52,8 @@ lint.select = [
     "UP035",
 ]
 
+[tool.ruff.format]
+indent-style = "space"
 [tool.pyproject-fmt]
 indent = 4
 keep_full_version = true
