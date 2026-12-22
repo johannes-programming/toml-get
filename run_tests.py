@@ -1,3 +1,5 @@
+"""Test the package."""
+
 from __future__ import annotations
 
 __all__: list[str] = ["main", "test"]
@@ -7,10 +9,12 @@ import unittest
 
 
 def main() -> int:
+    """Exit with the test-suite status."""
     return int(not test().wasSuccessful())
 
 
 def test() -> unittest.TextTestResult:
+    """Run the discovered unit tests."""
     loader: unittest.TestLoader
     runner: unittest.TextTestRunner
     suite: unittest.TestSuite

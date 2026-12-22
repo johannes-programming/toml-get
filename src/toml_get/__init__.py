@@ -1,3 +1,5 @@
+"""Look up values in TOML files."""
+
 from __future__ import annotations
 
 __all__: list[str] = ["main", "run"]

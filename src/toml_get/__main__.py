@@ -1,3 +1,5 @@
+"""Run the toml_get command."""
+
 from __future__ import annotations
 
 __all__: list[str] = []

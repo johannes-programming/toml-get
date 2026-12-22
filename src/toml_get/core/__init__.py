@@ -1,3 +1,5 @@
+"""Parse command-line arguments and look up TOML values."""
+
 from __future__ import annotations
 
 __all__: list[str] = ["main", "parse_args", "run"]
@@ -20,6 +22,7 @@ def get_from_file(
     infile: str,
     keys: abc.Iterable[str],
 ) -> Any:
+    """Return the TOML value at the given path or None if absent."""
     data: dict[str, Any]
     stream: io.BufferedReader
     x: str
@@ -36,6 +39,7 @@ def get_from_file(
 
 
 def main(args: abc.Iterable[str] | None = None) -> int:
+    """Run the command and return its exit status."""
     space: argparse.Namespace
     try:
         space = parse_args(args)
@@ -53,6 +57,7 @@ def main(args: abc.Iterable[str] | None = None) -> int:
 
 
 def parse_args(args: abc.Iterable[str] | None = None) -> argparse.Namespace:
+    """Parse the command-line arguments for toml_get."""
     parser: argparse.ArgumentParser
     version: str
     parser = argparse.ArgumentParser(
@@ -114,6 +119,7 @@ def run(
     outstring: str = "%s\n",
     overwrite: bool = False,
 ) -> None:
+    """Write the first formatted match or the default."""
     ans: object
     infile: str
     keys_: list[str]

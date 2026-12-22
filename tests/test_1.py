@@ -1,3 +1,5 @@
+"""Test key iterators across multiple input files."""
+
 from __future__ import annotations
 
 __all__: list[str] = ["Test_1"]
@@ -13,6 +15,8 @@ from toml_get import run
 
 
 class Test_1(unittest.TestCase):
+    """Check that each file is searched with the full key sequence."""
+
     def capture_lookup(
         self: Self,
         /,
@@ -20,6 +24,7 @@ class Test_1(unittest.TestCase):
         keys: list[str],
         default: object = None,
     ) -> str:
+        """Run a lookup on temporary files with an iterator over the keys."""
         buffer: io.StringIO
         content: str
         i: int
@@ -38,6 +43,7 @@ class Test_1(unittest.TestCase):
             return buffer.getvalue()
 
     def test_run_reuses_exhausted_key_iterator(self: Self, /) -> None:
+        """Check that a single key is reused for the second file."""
         output: str
         output = self.capture_lookup(
             ['other = "not it"\n', 'name = "from second"\n'],
@@ -46,16 +52,20 @@ class Test_1(unittest.TestCase):
         self.assertEqual(output, "from second\n")
 
     def test_run_reuses_partially_consumed_key_iterator(self: Self, /) -> None:
+        """Check that a partial match restarts lookup at the first key."""
+        contents: list[str]
         output: str
-        output = self.capture_lookup(
-            ['[server]\nhost = "localhost"\n', "[server]\nports = [8000, 8001]\n"],
-            ["server", "ports", "1"],
-        )
+        contents = [
+            '[server]\nhost = "localhost"\n',
+            "[server]\nports = [8000, 8001]\n",
+        ]
+        output = self.capture_lookup(contents, ["server", "ports", "1"])
         self.assertEqual(output, "8001\n")
 
     def test_run_uses_default_when_iterator_key_is_missing_everywhere(
         self: Self, /
     ) -> None:
+        """Check that a key missing from every file yields the default."""
         output: str
         output = self.capture_lookup(
             ["other = 1\n", "another = 2\n"],

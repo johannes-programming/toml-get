@@ -1,3 +1,5 @@
+"""Test TOML lookups and output formatting."""
+
 from __future__ import annotations
 
 __all__: list[str] = ["Test_0"]
@@ -13,9 +15,12 @@ from toml_get import main, run
 
 
 class Test_0(unittest.TestCase):
+    """Check how run and main read and format TOML values."""
+
     def make_toml_file(
         self: Self, /, directory: Path, name: str, contents: str
     ) -> Path:
+        """Write a TOML fixture and return its path."""
         path: Path
         path = directory / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -23,6 +28,7 @@ class Test_0(unittest.TestCase):
         return path
 
     def capture_run_stdout(self: Self, /, **kwargs: object) -> str:
+        """Return the text that run writes to standard output."""
         buffer: io.StringIO
         buffer = io.StringIO()
         with redirect_stdout(buffer):
@@ -30,6 +36,7 @@ class Test_0(unittest.TestCase):
         return buffer.getvalue()
 
     def test_run_reads_top_level_key_from_file(self: Self, /) -> None:
+        """Check that a top-level key yields its value."""
         config: Path
         output: str
         tmp: str
@@ -47,7 +54,10 @@ class Test_0(unittest.TestCase):
             )
         self.assertEqual(output, "toml-get\n")
 
-    def test_run_reads_nested_key_and_list_index_from_file(self: Self, /) -> None:
+    def test_run_reads_nested_key_and_list_index_from_file(
+        self: Self, /
+    ) -> None:
+        """Check that a numeric key selects an item in a nested array."""
         config: Path
         output: str
         tmp: str
@@ -71,6 +81,7 @@ class Test_0(unittest.TestCase):
         self.assertEqual(output, "port=8001\n")
 
     def test_run_uses_default_when_key_is_missing(self: Self, /) -> None:
+        """Check that a missing key yields the default."""
         config: Path
         output: str
         tmp: str
@@ -93,6 +104,7 @@ class Test_0(unittest.TestCase):
         self: Self,
         /,
     ) -> None:
+        """Check that lookup continues after a file lacks the key."""
         first: Path
         output: str
         second: Path
@@ -120,6 +132,7 @@ class Test_0(unittest.TestCase):
         self: Self,
         /,
     ) -> None:
+        """Check that enabling overwrite allows writing to a new file."""
         config: Path
         output_file: Path
         tmp: str
@@ -139,9 +152,12 @@ class Test_0(unittest.TestCase):
                 outfile=str(output_file),
                 overwrite=True,
             )
-            self.assertEqual(output_file.read_text(encoding="utf-8"), "toml-get\n")
+            self.assertEqual(
+                output_file.read_text(encoding="utf-8"), "toml-get\n"
+            )
 
     def test_run_emits_nothing_without_value_or_default(self: Self, /) -> None:
+        """Check that a missing key without a default produces no output."""
         config: Path
         output: str
         tmp: str
@@ -163,6 +179,7 @@ class Test_0(unittest.TestCase):
         self: Self,
         /,
     ) -> None:
+        """Check that a formatting error yields the default."""
         config: Path
         output: str
         tmp: str
@@ -183,6 +200,7 @@ class Test_0(unittest.TestCase):
         self.assertEqual(output, "format fallback\n")
 
     def test_main_parses_arguments_and_prints_value(self: Self, /) -> None:
+        """Check that main prints the version in the requested format."""
         args: list[str]
         buffer: io.StringIO
         config: Path
